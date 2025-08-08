@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>暑假結束速報</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap');
+
+        :root {
+            --dark-bg: #1a1a2e;
+            --panel-bg: #2c3e50;
+            --panel-inner-bg: #1f2a36;
+            --text-color: #ecf0f1;
+            
+            /* 新制震度顏色 */
+            --level-1: #FFFFFF; /* 白色 */
+            --level-2: #BDEBFD; /* 藍色 */
+            --level-3: #92D050; /* 綠色 */
+            --level-4: #FFFF00; /* 黃色 */
+            --level-5-minus: #FFC000; /* 橘色 */
+            --level-5-plus: #FF6600; /* 橘紅色 */
+            --level-6-minus: #FF0000; /* 紅色 */
+            --level-6-plus: #B40000; /* 暗紅色 */
+            --level-7: #660066; /* 紫色 */
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            font-family: 'Noto Sans TC', 'Helvetica Neue', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background-color: var(--panel-bg);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* ----- 地圖區塊 ----- */
+        .map-section {
+            position: relative;
+            background-color: var(--level-7);
+            padding-bottom: 125%;
+            
+            /* --- 您可以親手修改這裡 --- */
+            background-image: url('台灣地圖.png'); /* <<<<< 請在這裡填入您的圖片檔名 */
+            
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        .scale-bar {
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .scale-level {
+            width: 30px;
+            height: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .scale-level[data-level="1"] { background-color: var(--level-1); color: black; }
+        .scale-level[data-level="2"] { background-color: var(--level-2); color: black; }
+        .scale-level[data-level="3"] { background-color: var(--level-3); color: black; }
+        .scale-level[data-level="4"] { background-color: var(--level-4); color: black; }
+        .scale-level[data-level="5-"] { background-color: var(--level-5-minus); color: black; }
+        .scale-level[data-level="5+"] { background-color: var(--level-5-plus); color: white; }
+        .scale-level[data-level="6-"] { background-color: var(--level-6-minus); color: white; }
+        .scale-level[data-level="6+"] { background-color: var(--level-6-plus); color: white; }
+        .scale-level[data-level="7"] { background-color: var(--level-7); color: white; }
+
+        /* ----- 警報資訊區塊 ----- */
+        .alert-section { padding: 20px; }
+        .alert-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+        
+        /* --- 已修改標題樣式 --- */
+        .event-title h1 { 
+            font-size: 28px; 
+            margin: 0; 
+            font-weight: 900; 
+            line-height: 1.2;
+        }
+        .event-title p.report-info { /* 為新的 p 標籤添加樣式 */
+            font-size: 14px; 
+            margin: 0; 
+            color: #bdc3c7; 
+        }
+
+        .event-details { text-align: right; white-space: nowrap; }
+        .event-details .magnitude { font-size: 24px; font-weight: bold; margin: 0; }
+        .event-details .magnitude span { font-size: 14px; font-weight: normal; color: #bdc3c7; }
+        .event-details .affected-area { font-size: 16px; margin: 5px 0 0; }
+        .affected-area::before { content: '∿'; display: inline-block; margin-right: 5px; font-weight: bold; transform: scale(1.5, 1); }
+        .warning-banner { background-color: #e74c3c; color: white; text-align: center; padding: 10px; border-radius: 8px; font-size: 20px; font-weight: bold; margin-bottom: 20px; letter-spacing: 2px; }
+        .warning-banner::before { content: '⚠'; margin-right: 8px; }
+        .info-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .panel { background-color: var(--panel-inner-bg); border-radius: 12px; padding: 15px; text-align: center; border: 1px solid #4a637e; }
+        .panel h2 { margin: 0 0 10px 0; font-size: 20px; font-weight: normal; }
+        .doom-level { font-size: 80px; line-height: 1; color: #9b59b6; font-weight: bold; }
+        
+        .countdown-display { 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            height: 95px; 
+            line-height: 1.1;
+            gap: 4px;
+        }
+        
+        #countdown-numbers { 
+            font-size: 25px; 
+            font-weight: 900; 
+            font-family: "Helvetica Neue", "Arial Black", "Arial", sans-serif; 
+            letter-spacing: 0.5px;
+        }
+        .countdown-unit { 
+            font-size: 22px;
+            font-weight: normal; 
+        }
+
+        #countdown-message { font-size: 24px; font-weight: bold; height: 95px; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+    <audio id="alarm-sound" loop>
+        <source src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA" type="audio/wav">
+    </audio>
+
+    <div class="container">
+        <div class="map-section">
+            <div class="scale-bar">
+                <div class="scale-level" data-level="7">7</div>
+                <div class="scale-level" data-level="6+">6+</div>
+                <div class="scale-level" data-level="6-">6-</div>
+                <div class="scale-level" data-level="5+">5+</div>
+                <div class="scale-level" data-level="5-">5-</div>
+                <div class="scale-level" data-level="4">4</div>
+                <div class="scale-level" data-level="3">3</div>
+                <div class="scale-level" data-level="2">2</div>
+                <div class="scale-level" data-level="1">1</div>
+            </div>
+        </div>
+
+        <div class="alert-section">
+            <div class="alert-header">
+                <div class="event-title">
+                    <!-- --- 已修改為您要的格式 --- -->
+                    <h1>暑假結束</h1>
+                    <p class="report-info">第 1 報 09/01 00:00:00 發生</p>
+                </div>
+                <div class="event-details">
+                    <p class="magnitude"><span>約10.0km</span> M9.1</p>
+                    <p class="affected-area">全國學校</p>
+                </div>
+            </div>
+
+            <div class="warning-banner">
+                緊急耍廢速報
+            </div>
+
+            <div class="info-panels">
+                <div class="panel">
+                    <h2>完蛋程度</h2>
+                    <div class="doom-level">∞</div>
+                </div>
+                <div class="panel">
+                    <h2>抵達</h2>
+                    <div id="countdown-display" class="countdown-display">
+                        <!-- JS 會填入這裡 -->
+                    </div>
+                    <div id="countdown-message" style="display: none;">
+                        開學快樂！
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 設定區 (已更新為真實時間倒數) ---
+        const targetDate = new Date('2025-09-01T00:00:00'); // 目標日期設為 2025 年
+        const countdownEndMessage = "開學快樂！";
+
+        // --- 程式邏輯區 ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const countdownDisplay = document.getElementById('countdown-display');
+            const countdownMessage = document.getElementById('countdown-message');
+            const alarmSound = document.getElementById('alarm-sound');
+
+            function playAlarm() {
+                const playPromise = alarmSound.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(error => {
+                        console.log("Audio play was prevented.", error);
+                    });
+                }
+                
+                setTimeout(() => {
+                    alarmSound.pause();
+                    alarmSound.currentTime = 0;
+                }, 10000);
+            }
+
+            function updateCountdown() {
+                const now = new Date(); // 每次都獲取當前最新時間
+                const diff = targetDate - now; // 計算時間差
+
+                if (diff <= 0) {
+                    countdownDisplay.style.display = 'none';
+                    countdownMessage.style.display = 'flex';
+                    countdownMessage.textContent = countdownEndMessage;
+                    
+                    playAlarm();
+
+                    if(window.timerInterval) clearInterval(window.timerInterval);
+                    return;
+                }
+
+                // 將時間差(毫秒)轉換為總秒數
+                const totalSeconds = Math.floor(diff / 1000);
+                const formattedSeconds = totalSeconds.toLocaleString('en-US');
+                
+                countdownDisplay.innerHTML = `
+                    <div id="countdown-numbers">${formattedSeconds}</div>
+                    <div class="countdown-unit">秒</div>
+                `;
+            }
+ 
+            window.timerInterval = setInterval(updateCountdown, 1000);
+            updateCountdown(); // 立即執行一次，避免畫面延遲
+        });
+    </script>
+</body>
+</html>
